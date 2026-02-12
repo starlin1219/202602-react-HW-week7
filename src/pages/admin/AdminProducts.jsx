@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Modal } from "bootstrap";
-import ProductModal from "../components/ProductModal";
-import Pagination from "../components/Pagination";
+import ProductModal from "../../components/ProductModal";
+import Pagination from "../../components/Pagination";
+import useMessage from "../../hooks/useMessage";
 
 // API 設定
 const API_BASE = import.meta.env.VITE_API_BASE;
@@ -23,7 +24,7 @@ const INITIAL_TEMPLATE_DATA = {
   deliveryTemperature: "",
 };
 
-export default function ProductsList() {
+export default function AdminProducts() {
   const [products, setProducts] = useState([]);
   const [templatepProduct, setTemplateProduct] = useState(
     INITIAL_TEMPLATE_DATA,
@@ -33,22 +34,29 @@ export default function ProductsList() {
 
   const productModalRef = useRef(null);
 
-  const getProducts = useCallback(async (page = 1) => {
-    try {
-      const res = await axios.get(
-        `${API_BASE}/api/${API_PATH}/admin/products?page=${page}`,
-      );
+  const { showError } = useMessage();
 
-      setProducts(res.data.products);
-      setPagination(res.data.pagination);
-    } catch (error) {
-      alert(error.response?.data.message || "取得產品失敗");
-    }
-  }, []);
+  const getProducts = useCallback(
+    async (page = 1) => {
+      try {
+        const res = await axios.get(
+          `${API_BASE}/api/${API_PATH}/admin/products?page=${page}`,
+        );
+
+        setProducts(res.data.products);
+        setPagination(res.data.pagination);
+      } catch (error) {
+        showError(error.response.data.message);
+      }
+    },
+    [showError],
+  );
 
   useEffect(() => {
     (async () => await getProducts())();
+  }, [getProducts]);
 
+  useEffect(() => {
     productModalRef.current = new Modal("#productModal", {
       keyboard: false,
     });
@@ -65,7 +73,7 @@ export default function ProductsList() {
     return () => {
       modalElement?.removeEventListener("hide.bs.modal", modalHandler);
     };
-  }, [getProducts]);
+  }, []);
 
   const openModal = (type, product) => {
     setModalType(type);

@@ -51,6 +51,11 @@ export default function AdminHeader() {
                   產品列表
                 </Link>
               </li>
+              <li className="nav-item">
+                <Link to="/admin/orders" className="nav-link">
+                  訂單列表
+                </Link>
+              </li>
             </ul>
             {isAuth ? (
               <button

@@ -18,11 +18,10 @@ export default function Login() {
   const handleLogin = async (data) => {
     try {
       const res = await axios.post(`${API_BASE}/admin/signin`, data);
-      console.log(res.data);
 
       const { token, expired } = res.data;
-      console.log(token, expired);
 
+      /* eslint-disable react-hooks/immutability */
       document.cookie = `hexToken=${token};expires=${new Date(expired)}`;
       axios.defaults.headers.common["Authorization"] = token;
 

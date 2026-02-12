@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../store/slices/cartSlice";
 import { getProductById } from "../../store/slices/productSlice";
+import { toast } from "../../utils/swal";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
@@ -19,6 +20,16 @@ export default function ProductDetail() {
   useEffect(() => {
     dispatch(getProductById({ productId: id }));
   }, [dispatch, id]);
+
+  const handleAddCart = async ({ productId, qty }) => {
+    try {
+      await dispatch(addToCart({ productId, qty }));
+      toast.success("成功加入購物車");
+      // eslint-disable-next-line no-unused-vars
+    } catch (error) {
+      toast.error("加入購物車失敗");
+    }
+  };
 
   return (
     <>
@@ -48,9 +59,8 @@ export default function ProductDetail() {
                     <button
                       type="button"
                       className="btn btn-primary"
-                      // onClick={() => addCart(product.id)}
                       onClick={() =>
-                        dispatch(addToCart({ productId: product.id, qty: 1 }))
+                        handleAddCart({ productId: product.id, qty: 1 })
                       }
                       disabled={!!addingByProductId[product.id]}
                     >

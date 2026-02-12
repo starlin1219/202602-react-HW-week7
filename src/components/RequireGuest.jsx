@@ -13,7 +13,7 @@ export default function RequireGuest({ children }) {
     );
   }
 
-  if (isAuth) return <Navigate to="/" replace />;
+  if (isAuth) return <Navigate to="/admin/products" replace />;
 
   return children;
 }

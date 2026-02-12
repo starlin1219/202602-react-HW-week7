@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import useMessage from "../hooks/useMessage";
 
 // API 設定
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
+
+const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
 
 export default function ProductModal({
   modalType,
@@ -12,6 +15,8 @@ export default function ProductModal({
   closeModal,
 }) {
   const [tempData, setTempData] = useState(templatepProduct);
+
+  const { showSuccess, showError } = useMessage();
 
   useEffect(() => {
     setTempData(templatepProduct);
@@ -99,30 +104,36 @@ export default function ProductModal({
     };
 
     try {
-      await axios[method](url, productData);
+      const res = await axios[method](url, productData);
+      showSuccess(res.data.message);
       getProducts();
       closeModal();
     } catch (error) {
-      alert(
-        error.response?.data?.message ||
-          (method === "post" ? "產品新增失敗" : "產品更新失敗"),
-      );
+      showError(error.response.data.message);
     }
   };
 
   const deleteProduct = async (id) => {
     try {
-      await axios.delete(`${API_BASE}/api/${API_PATH}/admin/product/${id}`);
+      const res = await axios.delete(
+        `${API_BASE}/api/${API_PATH}/admin/product/${id}`,
+      );
+      showSuccess(res.data.message);
       getProducts();
       closeModal();
     } catch (error) {
-      alert(error.response?.data?.message || "刪除產品失敗");
+      showError(error.response.data.message);
     }
   };
 
   const uploadImage = async (e) => {
     const file = e.target?.files[0];
     if (!file) return;
+
+    if (file.size > MAX_FILE_SIZE) {
+      showError("檔案格式過大 (不可超過3MB)");
+      return;
+    }
 
     try {
       const formData = new FormData();
@@ -137,7 +148,7 @@ export default function ProductModal({
         imageUrl: res.data.imageUrl,
       }));
     } catch (error) {
-      alert(error.response?.data?.message || "上傳圖片失敗");
+      showError(error.response.data.message);
     }
   };
 

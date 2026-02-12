@@ -1,15 +1,14 @@
 import { useEffect } from "react";
-// import axios from "axios";
 import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../store/slices/cartSlice";
 import { getAllProducts } from "../../store/slices/productSlice";
+import { toast } from "../../utils/swal";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
 
 export default function Products() {
-  // const [products, setProducts] = useState([]);
   const dispatch = useDispatch();
   const addingByProductId = useSelector(
     (state) => state.cart.addingByProductId,
@@ -18,20 +17,21 @@ export default function Products() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // const getProducts = async () => {
-    //   try {
-    //     const res = await axios.get(`${API_BASE}/api/${API_PATH}/products/all`);
-    //     setProducts(res.data.products);
-    //   } catch (error) {
-    //     alert(error.response?.data?.message || "取得產品失敗");
-    //   }
-    // };
-    // getProducts();
     dispatch(getAllProducts());
   }, [dispatch]);
 
   const handleView = async (id) => {
     navigate(`/product/${id}`);
+  };
+
+  const handleAddCart = async ({ productId, qty }) => {
+    try {
+      await dispatch(addToCart({ productId, qty }));
+      toast.success("成功加入購物車");
+      // eslint-disable-next-line no-unused-vars
+    } catch (error) {
+      toast.error("加入購物車失敗");
+    }
   };
 
   return (
@@ -67,9 +67,8 @@ export default function Products() {
                     <button
                       type="button"
                       className="btn btn-primary w-50"
-                      // onClick={() => addCart(product.id)}
                       onClick={() =>
-                        dispatch(addToCart({ productId: product.id, qty: 1 }))
+                        handleAddCart({ productId: product.id, qty: 1 })
                       }
                       disabled={!!addingByProductId[product.id]}
                     >

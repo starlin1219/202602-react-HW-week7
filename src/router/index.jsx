@@ -7,10 +7,11 @@ import Cart from "../pages/front/Cart";
 
 import Login from "../pages/Login";
 import AdminLayout from "../layout/AdminLayout";
-import ProductsList from "../pages/ProductsList";
+import AdminProducts from "../pages/admin/AdminProducts";
 import RequireAuth from "../components/RequireAuth";
 import NotFound from "../pages/NotFound";
 import RequireGuest from "../components/RequireGuest";
+import AdminOrders from "../pages/admin/AdminOrders";
 
 const router = createHashRouter([
   {
@@ -53,7 +54,11 @@ const router = createHashRouter([
     children: [
       {
         path: "products",
-        element: <ProductsList />,
+        element: <AdminProducts />,
+      },
+      {
+        path: "orders",
+        element: <AdminOrders />,
       },
     ],
   },

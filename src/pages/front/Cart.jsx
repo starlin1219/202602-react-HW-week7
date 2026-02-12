@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import axios from "axios";
-import { Toast } from "bootstrap";
+// import { Toast } from "bootstrap";
 import {
   clearCart,
   deleteCartItem,
@@ -10,6 +10,7 @@ import {
   updateCartItem,
 } from "../../store/slices/cartSlice";
 import { currency } from "../../utils/filter";
+import { toast } from "../../utils/swal";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
@@ -18,24 +19,24 @@ export default function Cart() {
   const cart = useSelector((state) => state.cart.cartData);
   const updatingByCartId = useSelector((state) => state.cart.updatingByCartId);
   const dispatch = useDispatch();
-  const toastRef = useRef(null);
-  const toastInstanceRef = useRef(null);
+  // const toastRef = useRef(null);
+  // const toastInstanceRef = useRef(null);
 
   useEffect(() => {
     dispatch(getCart());
   }, [dispatch]);
 
-  useEffect(() => {
-    const toastInstance = new Toast(toastRef.current, {
-      delay: 3000,
-    });
-    toastInstanceRef.current = toastInstance;
+  // useEffect(() => {
+  //   const toastInstance = new Toast(toastRef.current, {
+  //     delay: 3000,
+  //   });
+  //   toastInstanceRef.current = toastInstance;
 
-    return () => {
-      toastInstance.dispose();
-      toastInstanceRef.current = null;
-    };
-  }, []);
+  //   return () => {
+  //     toastInstance.dispose();
+  //     toastInstanceRef.current = null;
+  //   };
+  // }, []);
 
   const handleUpdateCart = async (e, cartId, productId) => {
     const value = Number(e.target.value);
@@ -51,9 +52,9 @@ export default function Cart() {
     }
   };
 
-  const showToast = () => {
-    toastInstanceRef.current.show();
-  };
+  // const showToast = () => {
+  //   toastInstanceRef.current.show();
+  // };
 
   const {
     register,
@@ -66,7 +67,7 @@ export default function Cart() {
 
   const handleOrderSubmit = async (formData) => {
     if (cart?.carts.length === 0) {
-      alert("購物車還沒有商品唷~");
+      toast.warning("購物車還沒有商品唷~");
       return;
     }
 
@@ -79,12 +80,15 @@ export default function Cart() {
       await axios.post(`${API_BASE}/api/${API_PATH}/order`, data);
 
       reset();
-      dispatch(getCart());
-      showToast();
+      await dispatch(getCart());
+      toast.success("訂單已成功送出");
+      // eslint-disable-next-line no-unused-vars
     } catch (err) {
-      alert(err.response?.data?.message);
+      toast.error("訂單送出失敗，請稍後再試");
+      // alert(err.response?.data?.message);
     }
   };
+  const onSubmit = handleSubmit(handleOrderSubmit);
 
   return (
     <>
@@ -95,7 +99,7 @@ export default function Cart() {
             type="button"
             className="btn btn-outline-danger"
             onClick={() => dispatch(clearCart())}
-            disabled={cart.carts.length === 0}
+            disabled={!cart?.carts?.length}
           >
             清空購物車
           </button>
@@ -113,7 +117,7 @@ export default function Cart() {
             </tr>
           </thead>
           <tbody>
-            {cart?.carts.length === 0 ? (
+            {!cart?.carts?.length ? (
               <tr>
                 <td colSpan="5" className="p-3 text-center">
                   購物車目前還沒有商品
@@ -182,10 +186,10 @@ export default function Cart() {
         {/* 結帳頁面 */}
         <div className="row justify-content-center">
           <h2 className="text-center mb-4">填寫訂單資訊</h2>
-          <form className="col-md-6" onSubmit={handleSubmit(handleOrderSubmit)}>
+          <form className="col-md-6" onSubmit={onSubmit}>
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
-                Email
+                Email <span className="text-danger">*</span>
               </label>
               <input
                 id="email"
@@ -206,7 +210,7 @@ export default function Cart() {
 
             <div className="mb-3">
               <label htmlFor="name" className="form-label">
-                收件人姓名
+                收件人姓名 <span className="text-danger">*</span>
               </label>
               <input
                 id="name"
@@ -227,7 +231,7 @@ export default function Cart() {
 
             <div className="mb-3">
               <label htmlFor="tel" className="form-label">
-                收件人電話
+                收件人電話 <span className="text-danger">*</span>
               </label>
               <input
                 id="tel"
@@ -248,7 +252,7 @@ export default function Cart() {
 
             <div className="mb-3">
               <label htmlFor="address" className="form-label">
-                收件人地址
+                收件人地址 <span className="text-danger">*</span>
               </label>
               <input
                 id="address"
@@ -289,7 +293,7 @@ export default function Cart() {
       </div>
 
       {/* Toast */}
-      <div className="toast-container position-fixed top-0 end-0 p-3">
+      {/* <div className="toast-container position-fixed top-0 end-0 p-3">
         <div
           ref={toastRef}
           id="orderSuccessToast"
@@ -310,7 +314,7 @@ export default function Cart() {
             ></button>
           </div>
         </div>
-      </div>
+      </div> */}
     </>
   );
 }
